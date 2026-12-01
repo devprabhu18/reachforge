@@ -9,13 +9,15 @@ datasource db {
 }
 
 model Campaign {
-  id          String         @id @default(cuid())
-  name        String
-  templateId  String
-  prospectIds String[]
-  status      CampaignStatus @default(DRAFT)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id            String         @id @default(cuid())
+  name          String
+  templateId    String
+  prospectIds   String[]
+  status        CampaignStatus @default(DRAFT)
+  deliveryCount Int            @default(0)
+  failedCount   Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
   @@map("campaigns")
 }

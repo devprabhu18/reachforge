@@ -5,6 +5,8 @@ import helmet from 'helmet';
 import { createLogger, requestLogger } from '@reachforge/logger';
 import { config } from './config';
 import healthRouter from './health';
+import { connect, closeConnection } from './messaging/connection';
+import { startOutreachConsumer } from './messaging/consumer';
 
 const logger = createLogger(config.name, config.logLevel as any);
 const app = express();
@@ -24,9 +26,14 @@ const server = app.listen(config.port, () => {
   logger.info(`${config.name} started`, { port: config.port, env: config.nodeEnv, version: config.version });
 });
 
+connect()
+  .then(() => startOutreachConsumer())
+  .catch((err) => logger.error('Failed to connect to RabbitMQ', { err: err.message }));
+
 function shutdown(signal: string): void {
   logger.info(`Received ${signal}, shutting down gracefully`);
-  server.close(() => {
+  server.close(async () => {
+    await closeConnection();
     logger.info(`${config.name} stopped`);
     process.exit(0);
   });

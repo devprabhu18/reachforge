@@ -17,5 +17,6 @@ export const config = {
   cbErrorThresholdPercentage: getEnvInt('CB_ERROR_THRESHOLD_PERCENTAGE', 50),
   cbResetTimeout: getEnvInt('CB_RESET_TIMEOUT_MS', 10000),
   cbVolumeThreshold: getEnvInt('CB_VOLUME_THRESHOLD', 3),
+  rabbitmqUrl: getEnv('RABBITMQ_URL', 'amqp://reachforge:reachforge_pass@localhost:5672/reachforge'),
 } as const;
 
