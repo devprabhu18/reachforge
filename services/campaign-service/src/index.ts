@@ -6,6 +6,8 @@ import { createLogger, requestLogger } from '@reachforge/logger';
 import { config } from './config';
 import healthRouter from './health';
 import campaignRouter from './routes/campaigns';
+import { connect, closeConnection } from './messaging/connection';
+import { startResultConsumer } from './messaging/consumer';
 
 const logger = createLogger(config.name, config.logLevel as any);
 const app = express();
@@ -31,9 +33,14 @@ const server = app.listen(config.port, () => {
   });
 });
 
+connect()
+  .then(() => startResultConsumer())
+  .catch((err) => logger.error('Failed to connect to RabbitMQ', { err: err.message }));
+
 function shutdown(signal: string): void {
   logger.info(`Received ${signal}, shutting down gracefully`);
-  server.close(() => {
+  server.close(async () => {
+    await closeConnection();
     logger.info(`${config.name} stopped`);
     process.exit(0);
   });

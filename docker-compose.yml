@@ -216,12 +216,15 @@ services:
       CB_ERROR_THRESHOLD_PERCENTAGE: ${CB_ERROR_THRESHOLD_PERCENTAGE:-50}
       CB_VOLUME_THRESHOLD: ${CB_VOLUME_THRESHOLD:-3}
       CB_RESET_TIMEOUT_MS: ${CB_RESET_TIMEOUT_MS:-10000}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-reachforge}:${RABBITMQ_PASSWORD:-reachforge_pass}@rabbitmq:5672/${RABBITMQ_VHOST:-reachforge}
     ports:
       - "${CAMPAIGN_SERVICE_PORT:-3002}:3002"
     networks:
       - reachforge-net
     depends_on:
       campaign-db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
   # ---------------------------------------------------------------------------
@@ -262,6 +265,8 @@ services:
       OUTREACH_DATABASE_URL: postgresql://${OUTREACH_DB_USER:-outreach_user}:${OUTREACH_DB_PASSWORD:-outreach_pass}@outreach-db:5432/${OUTREACH_DB_NAME:-outreach_db}
       MAILPIT_SMTP_HOST: mailpit
       MAILPIT_SMTP_PORT: 1025
+      SMTP_FROM: ${SMTP_FROM:-outreach@reachforge.local}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-reachforge}:${RABBITMQ_PASSWORD:-reachforge_pass}@rabbitmq:5672/${RABBITMQ_VHOST:-reachforge}
     ports:
       - "${OUTREACH_SERVICE_PORT:-3004}:3004"
     networks:
@@ -270,4 +275,6 @@ services:
       outreach-db:
         condition: service_healthy
       mailpit:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
