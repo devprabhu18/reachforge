@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: outreach-service
+  namespace: reachforge
+  labels:
+    app: outreach-service
+    app.kubernetes.io/component: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: outreach-service
+  template:
+    metadata:
+      labels:
+        app: outreach-service
+    spec:
+      containers:
+        - name: outreach-service
+          image: reachforge-outreach-service:v0.1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3004
+          env:
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: NODE_ENV
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: LOG_LEVEL
+            - name: OUTREACH_SERVICE_PORT
+              value: "3004"
+            - name: OUTREACH_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: outreach-db-secret
+                  key: url
+            - name: MAILPIT_SMTP_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: MAILPIT_SMTP_HOST
+            - name: MAILPIT_SMTP_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: MAILPIT_SMTP_PORT
+            - name: SMTP_FROM
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: SMTP_FROM
+            - name: RABBITMQ_URL
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-secret
+                  key: url
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3004
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3004
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 5
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: outreach-service
+  namespace: reachforge
+  labels:
+    app: outreach-service
+spec:
+  selector:
+    app: outreach-service
+  ports:
+    - port: 3004
+      targetPort: 3004
