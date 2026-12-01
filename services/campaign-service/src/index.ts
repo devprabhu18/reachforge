@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { createLogger, requestLogger } from '@reachforge/logger';
 import { config } from './config';
 import healthRouter from './health';
+import campaignRouter from './routes/campaigns';
 
 const logger = createLogger(config.name, config.logLevel as any);
 const app = express();
@@ -15,13 +16,19 @@ app.use(express.json());
 app.use(requestLogger(logger));
 
 app.use('/', healthRouter);
+app.use('/api/v1/campaigns', campaignRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, error: 'Not found', timestamp: new Date().toISOString() });
 });
 
 const server = app.listen(config.port, () => {
-  logger.info(`${config.name} started`, { port: config.port, env: config.nodeEnv, version: config.version });
+  logger.info(`${config.name} started`, {
+    port: config.port,
+    env: config.nodeEnv,
+    version: config.version,
+    templateGrpc: `${config.templateGrpcHost}:${config.templateGrpcPort}`,
+  });
 });
 
 function shutdown(signal: string): void {

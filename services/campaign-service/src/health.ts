@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { HealthResponse, ReadinessResponse } from '@reachforge/shared-types';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from './generated/prisma';
 import { config } from './config';
 
 const prisma = new PrismaClient();
