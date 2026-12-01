@@ -128,6 +128,9 @@ exports.Prisma.ProspectScalarFieldEnum = {
   firstName: 'firstName',
   lastName: 'lastName',
   company: 'company',
+  phone: 'phone',
+  source: 'source',
+  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -142,6 +145,17 @@ exports.Prisma.QueryMode = {
   insensitive: 'insensitive'
 };
 
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
+exports.ProspectStatus = exports.$Enums.ProspectStatus = {
+  NEW: 'NEW',
+  CONTACTED: 'CONTACTED',
+  QUALIFIED: 'QUALIFIED',
+  UNQUALIFIED: 'UNQUALIFIED',
+  CONVERTED: 'CONVERTED'
+};
 
 exports.Prisma.ModelName = {
   Prospect: 'Prospect'
