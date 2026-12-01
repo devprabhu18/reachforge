@@ -150,6 +150,10 @@ const config = {
         "fromEnvVar": null,
         "value": "darwin-arm64",
         "native": true
+      },
+      {
+        "fromEnvVar": null,
+        "value": "linux-musl-openssl-3.0.x"
       }
     ],
     "previewFeatures": [],
@@ -166,7 +170,6 @@ const config = {
     "db"
   ],
   "activeProvider": "postgresql",
-  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {
@@ -175,8 +178,8 @@ const config = {
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../src/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"PROSPECT_DATABASE_URL\")\n}\n\nmodel Prospect {\n  id        String         @id @default(cuid())\n  email     String         @unique\n  firstName String\n  lastName  String\n  company   String         @default(\"\")\n  phone     String?\n  source    String?\n  status    ProspectStatus @default(NEW)\n  createdAt DateTime       @default(now())\n  updatedAt DateTime       @updatedAt\n\n  @@map(\"prospects\")\n}\n\nenum ProspectStatus {\n  NEW\n  CONTACTED\n  QUALIFIED\n  UNQUALIFIED\n  CONVERTED\n}\n",
-  "inlineSchemaHash": "37dad7173dac216fb5a14b8834d495b51e5ae65dacf5c43e94f771434f9c24e9",
+  "inlineSchema": "generator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../src/generated/prisma\"\n  binaryTargets = [\"native\", \"linux-musl-openssl-3.0.x\"]\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"PROSPECT_DATABASE_URL\")\n}\n\nmodel Prospect {\n  id        String   @id @default(cuid())\n  email     String   @unique\n  firstName String\n  lastName  String\n  company   String   @default(\"\")\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  @@map(\"prospects\")\n}\n",
+  "inlineSchemaHash": "679f5ce96e5801594520f657d2b280ade385ca179809c56c7a5f8bbe09e7bf94",
   "copyEngine": true
 }
 config.dirname = '/'

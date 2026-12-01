@@ -1,0 +1,94 @@
+# Template Service exposes two ports:
+#   3003 — REST HTTP API
+#   50051 — gRPC server (consumed by campaign-service)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: template-service
+  namespace: reachforge
+  labels:
+    app: template-service
+    app.kubernetes.io/component: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: template-service
+  template:
+    metadata:
+      labels:
+        app: template-service
+    spec:
+      containers:
+        - name: template-service
+          image: reachforge-template-service:v0.1.0
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 3003
+            - name: grpc
+              containerPort: 50051
+          env:
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: NODE_ENV
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: LOG_LEVEL
+            - name: TEMPLATE_SERVICE_PORT
+              value: "3003"
+            - name: TEMPLATE_GRPC_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: TEMPLATE_GRPC_PORT
+            - name: TEMPLATE_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: template-db-secret
+                  key: url
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3003
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3003
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 5
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: template-service
+  namespace: reachforge
+  labels:
+    app: template-service
+spec:
+  selector:
+    app: template-service
+  ports:
+    - name: http
+      port: 3003
+      targetPort: 3003
+    - name: grpc
+      port: 50051
+      targetPort: 50051
