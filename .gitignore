@@ -56,7 +56,3 @@ coverage/
 *.pem
 *.key
 *.crt
-
-# Temporary scripts
-scripts/test-prospect-api.sh
-scripts/test-outreach-api.sh
