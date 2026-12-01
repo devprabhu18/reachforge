@@ -6,16 +6,30 @@ const router = Router();
 
 // POST /api/v1/campaigns
 router.post('/', async (req: Request, res: Response) => {
-  const { name, templateId } = req.body as { name?: string; templateId?: string };
+  const { name, templateId, prospectIds } = req.body as {
+    name?: string;
+    templateId?: string;
+    prospectIds?: unknown;
+  };
 
   if (!name || !templateId) {
     res.status(400).json({ success: false, error: 'name and templateId are required' });
     return;
   }
 
+  if (prospectIds !== undefined && !Array.isArray(prospectIds)) {
+    res.status(400).json({ success: false, error: 'prospectIds must be an array of strings' });
+    return;
+  }
+
+  if (Array.isArray(prospectIds) && prospectIds.some((id) => typeof id !== 'string')) {
+    res.status(400).json({ success: false, error: 'prospectIds must be an array of strings' });
+    return;
+  }
+
   try {
     const campaign = await prisma.campaign.create({
-      data: { name, templateId, status: 'DRAFT' },
+      data: { name, templateId, prospectIds: prospectIds ?? [], status: 'DRAFT' },
     });
     res.status(201).json({ success: true, data: campaign });
   } catch (err) {
@@ -46,6 +60,52 @@ router.get('/:id', async (req: Request, res: Response) => {
       return;
     }
     res.status(200).json({ success: true, data: campaign });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Internal server error';
+    res.status(500).json({ success: false, error: message });
+  }
+});
+
+// PATCH /api/v1/campaigns/:id
+router.patch('/:id', async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { name, templateId, prospectIds } = req.body as {
+    name?: string;
+    templateId?: string;
+    prospectIds?: unknown;
+  };
+
+  if (name === undefined && templateId === undefined && prospectIds === undefined) {
+    res.status(400).json({ success: false, error: 'At least one of name, templateId, or prospectIds must be provided' });
+    return;
+  }
+
+  if (prospectIds !== undefined && !Array.isArray(prospectIds)) {
+    res.status(400).json({ success: false, error: 'prospectIds must be an array of strings' });
+    return;
+  }
+
+  if (Array.isArray(prospectIds) && prospectIds.some((pid) => typeof pid !== 'string')) {
+    res.status(400).json({ success: false, error: 'prospectIds must be an array of strings' });
+    return;
+  }
+
+  try {
+    const existing = await prisma.campaign.findUnique({ where: { id } });
+    if (!existing) {
+      res.status(404).json({ success: false, error: `Campaign ${id} not found` });
+      return;
+    }
+
+    const updated = await prisma.campaign.update({
+      where: { id },
+      data: {
+        ...(name !== undefined && { name }),
+        ...(templateId !== undefined && { templateId }),
+        ...(prospectIds !== undefined && { prospectIds: prospectIds as string[] }),
+      },
+    });
+    res.status(200).json({ success: true, data: updated });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Internal server error';
     res.status(500).json({ success: false, error: message });
