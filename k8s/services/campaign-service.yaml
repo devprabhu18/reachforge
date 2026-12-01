@@ -1,0 +1,124 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campaign-service
+  namespace: reachforge
+  labels:
+    app: campaign-service
+    app.kubernetes.io/component: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: campaign-service
+  template:
+    metadata:
+      labels:
+        app: campaign-service
+    spec:
+      containers:
+        - name: campaign-service
+          image: reachforge-campaign-service:v0.1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3002
+          env:
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: NODE_ENV
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: LOG_LEVEL
+            - name: CAMPAIGN_SERVICE_PORT
+              value: "3002"
+            - name: CAMPAIGN_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: campaign-db-secret
+                  key: url
+            - name: TEMPLATE_SERVICE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: TEMPLATE_SERVICE_HOST
+            - name: TEMPLATE_GRPC_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: TEMPLATE_GRPC_PORT
+            - name: PROSPECT_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: PROSPECT_SERVICE_URL
+            - name: PROSPECT_SERVICE_TIMEOUT_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: PROSPECT_SERVICE_TIMEOUT_MS
+            - name: CB_TIMEOUT_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: CB_TIMEOUT_MS
+            - name: CB_ERROR_THRESHOLD_PERCENTAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: CB_ERROR_THRESHOLD_PERCENTAGE
+            - name: CB_VOLUME_THRESHOLD
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: CB_VOLUME_THRESHOLD
+            - name: CB_RESET_TIMEOUT_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: reachforge-config
+                  key: CB_RESET_TIMEOUT_MS
+            - name: RABBITMQ_URL
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-secret
+                  key: url
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3002
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 5
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: campaign-service
+  namespace: reachforge
+  labels:
+    app: campaign-service
+spec:
+  selector:
+    app: campaign-service
+  ports:
+    - port: 3002
+      targetPort: 3002

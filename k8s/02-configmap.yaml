@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reachforge-config
+  namespace: reachforge
+  labels:
+    app.kubernetes.io/name: reachforge
+data:
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+
+  # Template service gRPC endpoint (used by campaign-service)
+  TEMPLATE_SERVICE_HOST: "template-service"
+  TEMPLATE_GRPC_PORT: "50051"
+
+  # Prospect service HTTP endpoint (used by campaign-service)
+  PROSPECT_SERVICE_URL: "http://prospect-service:3001"
+  PROSPECT_SERVICE_TIMEOUT_MS: "5000"
+
+  # Circuit-breaker tuning (campaign-service → template-service gRPC)
+  CB_TIMEOUT_MS: "2000"
+  CB_ERROR_THRESHOLD_PERCENTAGE: "50"
+  CB_VOLUME_THRESHOLD: "3"
+  CB_RESET_TIMEOUT_MS: "10000"
+
+  # Mailpit (used by outreach-service) — no real email sent
+  MAILPIT_SMTP_HOST: "mailpit"
+  MAILPIT_SMTP_PORT: "1025"
+  SMTP_FROM: "outreach@reachforge.local"

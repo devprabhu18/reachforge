@@ -51,6 +51,8 @@ coverage/
 # Prisma
 *.db
 *.db-journal
+*.so.node
+*.dylib.node
 
 # Misc
 *.pem
