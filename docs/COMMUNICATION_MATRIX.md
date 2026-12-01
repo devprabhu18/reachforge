@@ -17,8 +17,8 @@
 | NGINX | Campaign Service | REST (HTTP) | Proxy | ✓ | Forwards `/api/v1/campaigns/*` |
 | NGINX | Template Service | REST (HTTP) | Proxy | ✓ | Forwards `/api/v1/templates/*` |
 | NGINX | Outreach Service | REST (HTTP) | Proxy | ✓ | Forwards `/api/v1/outreach/*` |
-| Campaign Service | Prospect Service | REST (HTTP) | Sync request | M2 | Validate prospects belong to campaign |
-| Campaign Service | Template Service | gRPC | Sync request | M2 | Fetch and render template for campaign |
+| Campaign Service | Prospect Service | REST (HTTP) | Sync request | ✓ | Validate prospect IDs on launch; `PROSPECT_SERVICE_URL` env var |
+| Campaign Service | Template Service | gRPC | Sync request | ✓ | Fetch and render template for campaign |
 | Campaign Service | RabbitMQ | AMQP publish | Async | M3 | Publish `campaign.outreach_requested` |
 | RabbitMQ | Outreach Service | AMQP consume | Async | M3 | Consume `campaign.outreach_requested` |
 | Outreach Service | Mailpit | SMTP | Async | M3 | Send emails (dev only, no real delivery) |

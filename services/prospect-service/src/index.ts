@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { createLogger, requestLogger } from '@reachforge/logger';
 import { config } from './config';
 import healthRouter from './health';
+import prospectRouter from './routes/prospects';
 
 const logger = createLogger(config.name, config.logLevel as any);
 const app = express();
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use(requestLogger(logger));
 
 app.use('/', healthRouter);
+app.use('/api/v1/prospects', prospectRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, error: 'Not found', timestamp: new Date().toISOString() });
