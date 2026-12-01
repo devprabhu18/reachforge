@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package template.v1;
+
+option java_multiple_files = true;
+option java_package = "com.reachforge.template.v1";
+option java_outer_classname = "TemplateProto";
+
+// TemplateService — exposes template rendering over gRPC.
+// Consumed by Campaign Service to render email templates synchronously.
+service TemplateService {
+  // RenderTemplate renders an email template by substituting the supplied
+  // variables into the template's subject and body.
+  rpc RenderTemplate(RenderTemplateRequest) returns (RenderTemplateResponse);
+}
+
+// RenderTemplateRequest is the input message for RenderTemplate.
+message RenderTemplateRequest {
+  // templateId is the UUID of the template to render.
+  string template_id = 1;
+
+  // variables is a map of variable names to values, e.g.
+  //   { "firstName": "Alice", "company": "Acme", "email": "alice@acme.com" }
+  map<string, string> variables = 2;
+}
+
+// RenderTemplateResponse is the output message for RenderTemplate.
+message RenderTemplateResponse {
+  // templateId echoes back the requested template ID.
+  string template_id = 1;
+
+  // subject is the rendered email subject line.
+  string subject = 2;
+
+  // body is the rendered email body (HTML or plain text).
+  string body = 3;
+}

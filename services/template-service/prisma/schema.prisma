@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -7,11 +8,13 @@ datasource db {
   url      = env("TEMPLATE_DATABASE_URL")
 }
 
-// Template data models will be added in Milestone 2.
-// Placeholder model keeps Prisma generate valid until real models are added.
-model SchemaMeta {
+model Template {
   id        String   @id @default(cuid())
+  name      String
+  subject   String
+  body      String   @db.Text
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@map("schema_meta")
+  @@map("templates")
 }
