@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { Router, Request, Response } from 'express';
 import prisma from '../db';
 import { renderTemplate, getBreakerStats } from '../grpc/templateClient';
+import { validateProspects } from '../http/prospectClient';
 import { publishOutreachRequested } from '../messaging/producer';
 
 const router = Router();
@@ -31,7 +32,7 @@ router.post('/', async (req: Request, res: Response) => {
 
   try {
     const campaign = await prisma.campaign.create({
-      data: { name, templateId, prospectIds: prospectIds ?? [], status: 'DRAFT' },
+      data: { name, templateId, prospectIds: (prospectIds as string[]) ?? [], status: 'DRAFT' },
     });
     res.status(201).json({ success: true, data: campaign });
   } catch (err) {
@@ -49,6 +50,12 @@ router.get('/', async (_req: Request, res: Response) => {
     const message = err instanceof Error ? err.message : 'Internal server error';
     res.status(500).json({ success: false, error: message });
   }
+});
+
+// GET /api/v1/campaigns/circuit-breaker/status
+// Must be declared before /:id to avoid being shadowed.
+router.get('/circuit-breaker/status', (_req: Request, res: Response) => {
+  res.status(200).json({ success: true, data: getBreakerStats() });
 });
 
 // GET /api/v1/campaigns/:id
@@ -115,9 +122,11 @@ router.patch('/:id', async (req: Request, res: Response) => {
 });
 
 // POST /api/v1/campaigns/:id/launch
-// Calls Template Service via gRPC (protected by circuit breaker) to render the template.
+// 1. Validate prospect IDs against Prospect Service (REST).
+// 2. Render the template via Template Service (gRPC + circuit breaker).
 router.post('/:id/launch', async (req: Request, res: Response) => {
   const { id } = req.params;
+  const requestId = (req.headers['x-request-id'] as string | undefined) ?? id;
   const variables = (req.body?.variables ?? {}) as Record<string, string>;
 
   try {
@@ -127,12 +136,27 @@ router.post('/:id/launch', async (req: Request, res: Response) => {
       return;
     }
 
+    // ── Prospect validation ────────────────────────────────────────────────
+    if (campaign.prospectIds.length > 0) {
+      const validation = await validateProspects(campaign.prospectIds, requestId);
+
+      if (!validation.ok) {
+        const status = validation.kind === 'NOT_FOUND' ? 422 : 503;
+        res.status(status).json({
+          success: false,
+          error: validation.error,
+          kind: validation.kind,
+        });
+        return;
+      }
+    }
+
+    // ── Template rendering ─────────────────────────────────────────────────
     await prisma.campaign.update({ where: { id }, data: { status: 'LAUNCHING' } });
 
     const rendered = await renderTemplate({ templateId: campaign.templateId, variables });
 
     if (rendered.fallback) {
-      // Circuit breaker fired — keep campaign in LAUNCHING so it can be retried.
       res.status(503).json({
         success: false,
         error: 'Template Service is unavailable. Circuit breaker is open.',
@@ -180,12 +204,6 @@ router.post('/:id/launch', async (req: Request, res: Response) => {
     const message = err instanceof Error ? err.message : 'Internal server error';
     res.status(500).json({ success: false, error: message });
   }
-});
-
-// GET /api/v1/campaigns/circuit-breaker/status
-// Diagnostic endpoint to inspect circuit breaker state.
-router.get('/circuit-breaker/status', (_req: Request, res: Response) => {
-  res.status(200).json({ success: true, data: getBreakerStats() });
 });
 
 export default router;

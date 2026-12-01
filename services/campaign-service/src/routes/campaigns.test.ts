@@ -2,31 +2,30 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../index';
 
-// ── Prisma mock ───────────────────────────────────────────────────────────────
-vi.mock('../db', () => {
-  const campaign = {
-    id: 'cuid-1',
-    name: 'Q1 Outreach',
-    templateId: 'tmpl-1',
-    prospectIds: ['p-1', 'p-2'],
-    status: 'DRAFT',
-    createdAt: new Date('2026-01-01T00:00:00Z'),
-    updatedAt: new Date('2026-01-01T00:00:00Z'),
-  };
+// ── Shared fixture (hoisted so vi.mock factories can reference it) ────────────
+const mockCampaign = vi.hoisted(() => ({
+  id: 'cuid-1',
+  name: 'Q1 Outreach',
+  templateId: 'tmpl-1',
+  prospectIds: ['p-1', 'p-2'],
+  status: 'DRAFT',
+  createdAt: new Date('2026-01-01T00:00:00Z'),
+  updatedAt: new Date('2026-01-01T00:00:00Z'),
+}));
 
-  return {
-    default: {
-      campaign: {
-        create: vi.fn().mockResolvedValue(campaign),
-        findMany: vi.fn().mockResolvedValue([campaign]),
-        findUnique: vi.fn().mockResolvedValue(campaign),
-        update: vi.fn().mockImplementation(({ data }) =>
-          Promise.resolve({ ...campaign, ...data }),
-        ),
-      },
+// ── Prisma mock ───────────────────────────────────────────────────────────────
+vi.mock('../db', () => ({
+  default: {
+    campaign: {
+      create: vi.fn().mockResolvedValue(mockCampaign),
+      findMany: vi.fn().mockResolvedValue([mockCampaign]),
+      findUnique: vi.fn().mockResolvedValue(mockCampaign),
+      update: vi.fn().mockImplementation(({ data }) =>
+        Promise.resolve({ ...mockCampaign, ...data }),
+      ),
     },
-  };
-});
+  },
+}));
 
 // ── gRPC mock ─────────────────────────────────────────────────────────────────
 vi.mock('../grpc/templateClient', () => ({
@@ -47,9 +46,22 @@ vi.mock('../grpc/templateClient', () => ({
   }),
 }));
 
+// ── Prospect client mock ──────────────────────────────────────────────────────
+vi.mock('../http/prospectClient', () => ({
+  validateProspects: vi.fn().mockResolvedValue({
+    ok: true,
+    prospects: [
+      { id: 'p-1', email: 'alice@example.com', firstName: 'Alice', lastName: 'Smith', company: 'Acme' },
+      { id: 'p-2', email: 'bob@example.com', firstName: 'Bob', lastName: 'Jones', company: 'Acme' },
+    ],
+  }),
+}));
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 import prisma from '../db';
+import { validateProspects } from '../http/prospectClient';
+import { renderTemplate } from '../grpc/templateClient';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -66,10 +78,12 @@ describe('POST /api/v1/campaigns', () => {
     expect(res.body.success).toBe(true);
     expect(res.body.data.name).toBe('Q1 Outreach');
     expect(res.body.data.prospectIds).toEqual(['p-1', 'p-2']);
-    expect(prisma.campaign.create).toHaveBeenCalledOnce();
+    expect(prisma.campaign.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ prospectIds: ['p-1', 'p-2'] }) }),
+    );
   });
 
-  it('creates a campaign without prospectIds (defaults to [])', async () => {
+  it('defaults prospectIds to [] when not supplied', async () => {
     const res = await request(app)
       .post('/api/v1/campaigns')
       .send({ name: 'Q1 Outreach', templateId: 'tmpl-1' });
@@ -138,6 +152,7 @@ describe('GET /api/v1/campaigns/:id', () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.id).toBe('cuid-1');
+    expect(res.body.data.prospectIds).toEqual(['p-1', 'p-2']);
   });
 
   it('returns 404 when campaign does not exist', async () => {
@@ -202,7 +217,7 @@ describe('PATCH /api/v1/campaigns/:id', () => {
   });
 });
 
-// ── POST /:id/launch ──────────────────────────────────────────────────────────
+// ── POST /:id/launch — prospect validation ────────────────────────────────────
 describe('POST /api/v1/campaigns/:id/launch', () => {
   it('launches a campaign and returns rendered template', async () => {
     const res = await request(app)
@@ -211,12 +226,75 @@ describe('POST /api/v1/campaigns/:id/launch', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
+    expect(validateProspects).toHaveBeenCalledWith(['p-1', 'p-2'], expect.any(String));
     expect(res.body.data.status).toBe('ACTIVE');
     expect(res.body.data.rendered.subject).toBe('Hello Alice');
   });
 
+  it('returns 422 when a prospect ID is not found', async () => {
+    vi.mocked(validateProspects).mockResolvedValueOnce({
+      ok: false,
+      error: 'Prospect p-99 not found',
+      kind: 'NOT_FOUND',
+    });
+
+    const res = await request(app)
+      .post('/api/v1/campaigns/cuid-1/launch')
+      .send({});
+
+    expect(res.status).toBe(422);
+    expect(res.body.error).toMatch(/p-99/);
+    expect(res.body.kind).toBe('NOT_FOUND');
+    expect(renderTemplate).not.toHaveBeenCalled();
+  });
+
+  it('returns 503 when Prospect Service is down', async () => {
+    vi.mocked(validateProspects).mockResolvedValueOnce({
+      ok: false,
+      error: 'Prospect Service unavailable',
+      kind: 'SERVICE_ERROR',
+    });
+
+    const res = await request(app)
+      .post('/api/v1/campaigns/cuid-1/launch')
+      .send({});
+
+    expect(res.status).toBe(503);
+    expect(res.body.kind).toBe('SERVICE_ERROR');
+    expect(renderTemplate).not.toHaveBeenCalled();
+  });
+
+  it('returns 503 when Prospect Service times out', async () => {
+    vi.mocked(validateProspects).mockResolvedValueOnce({
+      ok: false,
+      error: 'Prospect Service timed out',
+      kind: 'TIMEOUT',
+    });
+
+    const res = await request(app)
+      .post('/api/v1/campaigns/cuid-1/launch')
+      .send({});
+
+    expect(res.status).toBe(503);
+    expect(res.body.kind).toBe('TIMEOUT');
+  });
+
+  it('skips prospect validation when prospectIds is empty', async () => {
+    vi.mocked(prisma.campaign.findUnique).mockResolvedValueOnce({
+      ...mockCampaign,
+      prospectIds: [],
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    const res = await request(app)
+      .post('/api/v1/campaigns/cuid-1/launch')
+      .send({});
+
+    expect(res.status).toBe(200);
+    expect(validateProspects).not.toHaveBeenCalled();
+  });
+
   it('returns 503 when circuit breaker fires fallback', async () => {
-    const { renderTemplate } = await import('../grpc/templateClient');
     vi.mocked(renderTemplate).mockResolvedValueOnce({
       templateId: 'unavailable',
       subject: '[Template Service unavailable]',
@@ -241,6 +319,18 @@ describe('POST /api/v1/campaigns/:id/launch', () => {
       .send({});
 
     expect(res.status).toBe(404);
+  });
+
+  it('propagates x-request-id header to prospect validation', async () => {
+    await request(app)
+      .post('/api/v1/campaigns/cuid-1/launch')
+      .set('x-request-id', 'trace-abc-123')
+      .send({});
+
+    expect(validateProspects).toHaveBeenCalledWith(
+      expect.any(Array),
+      'trace-abc-123',
+    );
   });
 });
 
