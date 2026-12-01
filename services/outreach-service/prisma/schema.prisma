@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -7,11 +8,29 @@ datasource db {
   url      = env("OUTREACH_DATABASE_URL")
 }
 
-// Outreach data models will be added in Milestone 2.
-// Placeholder model keeps Prisma generate valid until real models are added.
-model SchemaMeta {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
+model Outreach {
+  id            String         @id @default(cuid())
+  eventId       String         @unique
+  correlationId String
+  campaignId    String
+  prospectId    String
+  recipient     String
+  subject       String
+  body          String         @db.Text
+  status        OutreachStatus
+  errorCode     String?
+  retryable     Boolean?
+  processedAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
-  @@map("schema_meta")
+  @@index([campaignId])
+  @@index([correlationId])
+  @@map("outreaches")
+}
+
+enum OutreachStatus {
+  PENDING
+  SENT
+  FAILED
 }

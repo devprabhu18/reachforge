@@ -1,9 +1,8 @@
 import { Router } from 'express';
 import type { HealthResponse, ReadinessResponse } from '@reachforge/shared-types';
-import { PrismaClient } from '@prisma/client';
 import { config } from './config';
+import prisma from './db';
 
-const prisma = new PrismaClient();
 const router = Router();
 const startTime = Date.now();
 

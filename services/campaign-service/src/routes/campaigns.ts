@@ -1,6 +1,8 @@
+import { randomUUID } from 'crypto';
 import { Router, Request, Response } from 'express';
 import prisma from '../db';
 import { renderTemplate, getBreakerStats } from '../grpc/templateClient';
+import { publishOutreachRequested } from '../messaging/producer';
 
 const router = Router();
 
@@ -140,6 +142,22 @@ router.post('/:id/launch', async (req: Request, res: Response) => {
       return;
     }
 
+    const correlationId = randomUUID();
+    const prospects = campaign.prospectIds.length > 0 ? campaign.prospectIds : ['default'];
+
+    const eventIds = await Promise.all(
+      prospects.map((prospectId) =>
+        publishOutreachRequested({
+          correlationId,
+          campaignId: id,
+          prospectId,
+          recipient: variables[`recipient_${prospectId}`] ?? variables['recipient'] ?? `prospect+${prospectId}@example.com`,
+          subject: rendered.subject ?? '',
+          body: rendered.body ?? '',
+        }),
+      ),
+    );
+
     await prisma.campaign.update({ where: { id }, data: { status: 'ACTIVE' } });
 
     res.status(200).json({
@@ -147,6 +165,8 @@ router.post('/:id/launch', async (req: Request, res: Response) => {
       data: {
         campaignId: id,
         status: 'ACTIVE',
+        correlationId,
+        outreachEventIds: eventIds,
         rendered: {
           templateId: rendered.templateId,
           subject: rendered.subject,
