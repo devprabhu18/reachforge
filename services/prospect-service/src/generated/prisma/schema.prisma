@@ -9,13 +9,24 @@ datasource db {
 }
 
 model Prospect {
-  id        String   @id @default(cuid())
-  email     String   @unique
+  id        String         @id @default(cuid())
+  email     String         @unique
   firstName String
   lastName  String
-  company   String   @default("")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  company   String         @default("")
+  phone     String?
+  source    String?
+  status    ProspectStatus @default(NEW)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
 
   @@map("prospects")
+}
+
+enum ProspectStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  UNQUALIFIED
+  CONVERTED
 }

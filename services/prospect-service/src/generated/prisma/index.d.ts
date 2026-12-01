@@ -20,6 +20,26 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
 export type Prospect = $Result.DefaultSelection<Prisma.$ProspectPayload>
 
 /**
+ * Enums
+ */
+export namespace $Enums {
+  export const ProspectStatus: {
+  NEW: 'NEW',
+  CONTACTED: 'CONTACTED',
+  QUALIFIED: 'QUALIFIED',
+  UNQUALIFIED: 'UNQUALIFIED',
+  CONVERTED: 'CONVERTED'
+};
+
+export type ProspectStatus = (typeof ProspectStatus)[keyof typeof ProspectStatus]
+
+}
+
+export type ProspectStatus = $Enums.ProspectStatus
+
+export const ProspectStatus: typeof $Enums.ProspectStatus
+
+/**
  * ##  Prisma Client ʲˢ
  * 
  * Type-safe database client for TypeScript & Node.js
@@ -859,6 +879,9 @@ export namespace Prisma {
     firstName: string | null
     lastName: string | null
     company: string | null
+    phone: string | null
+    source: string | null
+    status: $Enums.ProspectStatus | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -869,6 +892,9 @@ export namespace Prisma {
     firstName: string | null
     lastName: string | null
     company: string | null
+    phone: string | null
+    source: string | null
+    status: $Enums.ProspectStatus | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -879,6 +905,9 @@ export namespace Prisma {
     firstName: number
     lastName: number
     company: number
+    phone: number
+    source: number
+    status: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -891,6 +920,9 @@ export namespace Prisma {
     firstName?: true
     lastName?: true
     company?: true
+    phone?: true
+    source?: true
+    status?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -901,6 +933,9 @@ export namespace Prisma {
     firstName?: true
     lastName?: true
     company?: true
+    phone?: true
+    source?: true
+    status?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -911,6 +946,9 @@ export namespace Prisma {
     firstName?: true
     lastName?: true
     company?: true
+    phone?: true
+    source?: true
+    status?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -994,6 +1032,9 @@ export namespace Prisma {
     firstName: string
     lastName: string
     company: string
+    phone: string | null
+    source: string | null
+    status: $Enums.ProspectStatus
     createdAt: Date
     updatedAt: Date
     _count: ProspectCountAggregateOutputType | null
@@ -1021,6 +1062,9 @@ export namespace Prisma {
     firstName?: boolean
     lastName?: boolean
     company?: boolean
+    phone?: boolean
+    source?: boolean
+    status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["prospect"]>
@@ -1031,6 +1075,9 @@ export namespace Prisma {
     firstName?: boolean
     lastName?: boolean
     company?: boolean
+    phone?: boolean
+    source?: boolean
+    status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["prospect"]>
@@ -1041,6 +1088,9 @@ export namespace Prisma {
     firstName?: boolean
     lastName?: boolean
     company?: boolean
+    phone?: boolean
+    source?: boolean
+    status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -1055,6 +1105,9 @@ export namespace Prisma {
       firstName: string
       lastName: string
       company: string
+      phone: string | null
+      source: string | null
+      status: $Enums.ProspectStatus
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["prospect"]>
@@ -1455,6 +1508,9 @@ export namespace Prisma {
     readonly firstName: FieldRef<"Prospect", 'String'>
     readonly lastName: FieldRef<"Prospect", 'String'>
     readonly company: FieldRef<"Prospect", 'String'>
+    readonly phone: FieldRef<"Prospect", 'String'>
+    readonly source: FieldRef<"Prospect", 'String'>
+    readonly status: FieldRef<"Prospect", 'ProspectStatus'>
     readonly createdAt: FieldRef<"Prospect", 'DateTime'>
     readonly updatedAt: FieldRef<"Prospect", 'DateTime'>
   }
@@ -1765,6 +1821,9 @@ export namespace Prisma {
     firstName: 'firstName',
     lastName: 'lastName',
     company: 'company',
+    phone: 'phone',
+    source: 'source',
+    status: 'status',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -1788,6 +1847,14 @@ export namespace Prisma {
   export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
+  export const NullsOrder: {
+    first: 'first',
+    last: 'last'
+  };
+
+  export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
   /**
    * Field references 
    */
@@ -1804,6 +1871,20 @@ export namespace Prisma {
    * Reference to a field of type 'String[]'
    */
   export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'ProspectStatus'
+   */
+  export type EnumProspectStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProspectStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'ProspectStatus[]'
+   */
+  export type ListEnumProspectStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProspectStatus[]'>
     
 
 
@@ -1847,6 +1928,9 @@ export namespace Prisma {
     firstName?: StringFilter<"Prospect"> | string
     lastName?: StringFilter<"Prospect"> | string
     company?: StringFilter<"Prospect"> | string
+    phone?: StringNullableFilter<"Prospect"> | string | null
+    source?: StringNullableFilter<"Prospect"> | string | null
+    status?: EnumProspectStatusFilter<"Prospect"> | $Enums.ProspectStatus
     createdAt?: DateTimeFilter<"Prospect"> | Date | string
     updatedAt?: DateTimeFilter<"Prospect"> | Date | string
   }
@@ -1857,6 +1941,9 @@ export namespace Prisma {
     firstName?: SortOrder
     lastName?: SortOrder
     company?: SortOrder
+    phone?: SortOrderInput | SortOrder
+    source?: SortOrderInput | SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -1870,6 +1957,9 @@ export namespace Prisma {
     firstName?: StringFilter<"Prospect"> | string
     lastName?: StringFilter<"Prospect"> | string
     company?: StringFilter<"Prospect"> | string
+    phone?: StringNullableFilter<"Prospect"> | string | null
+    source?: StringNullableFilter<"Prospect"> | string | null
+    status?: EnumProspectStatusFilter<"Prospect"> | $Enums.ProspectStatus
     createdAt?: DateTimeFilter<"Prospect"> | Date | string
     updatedAt?: DateTimeFilter<"Prospect"> | Date | string
   }, "id" | "email">
@@ -1880,6 +1970,9 @@ export namespace Prisma {
     firstName?: SortOrder
     lastName?: SortOrder
     company?: SortOrder
+    phone?: SortOrderInput | SortOrder
+    source?: SortOrderInput | SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: ProspectCountOrderByAggregateInput
@@ -1896,6 +1989,9 @@ export namespace Prisma {
     firstName?: StringWithAggregatesFilter<"Prospect"> | string
     lastName?: StringWithAggregatesFilter<"Prospect"> | string
     company?: StringWithAggregatesFilter<"Prospect"> | string
+    phone?: StringNullableWithAggregatesFilter<"Prospect"> | string | null
+    source?: StringNullableWithAggregatesFilter<"Prospect"> | string | null
+    status?: EnumProspectStatusWithAggregatesFilter<"Prospect"> | $Enums.ProspectStatus
     createdAt?: DateTimeWithAggregatesFilter<"Prospect"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Prospect"> | Date | string
   }
@@ -1906,6 +2002,9 @@ export namespace Prisma {
     firstName: string
     lastName: string
     company?: string
+    phone?: string | null
+    source?: string | null
+    status?: $Enums.ProspectStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -1916,6 +2015,9 @@ export namespace Prisma {
     firstName: string
     lastName: string
     company?: string
+    phone?: string | null
+    source?: string | null
+    status?: $Enums.ProspectStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -1926,6 +2028,9 @@ export namespace Prisma {
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
     company?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProspectStatusFieldUpdateOperationsInput | $Enums.ProspectStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -1936,6 +2041,9 @@ export namespace Prisma {
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
     company?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProspectStatusFieldUpdateOperationsInput | $Enums.ProspectStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -1946,6 +2054,9 @@ export namespace Prisma {
     firstName: string
     lastName: string
     company?: string
+    phone?: string | null
+    source?: string | null
+    status?: $Enums.ProspectStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -1956,6 +2067,9 @@ export namespace Prisma {
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
     company?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProspectStatusFieldUpdateOperationsInput | $Enums.ProspectStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -1966,6 +2080,9 @@ export namespace Prisma {
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
     company?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProspectStatusFieldUpdateOperationsInput | $Enums.ProspectStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -1985,6 +2102,28 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type EnumProspectStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProspectStatus | EnumProspectStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ProspectStatus[] | ListEnumProspectStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProspectStatus[] | ListEnumProspectStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumProspectStatusFilter<$PrismaModel> | $Enums.ProspectStatus
+  }
+
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -1996,12 +2135,20 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type SortOrderInput = {
+    sort: SortOrder
+    nulls?: NullsOrder
+  }
+
   export type ProspectCountOrderByAggregateInput = {
     id?: SortOrder
     email?: SortOrder
     firstName?: SortOrder
     lastName?: SortOrder
     company?: SortOrder
+    phone?: SortOrder
+    source?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -2012,6 +2159,9 @@ export namespace Prisma {
     firstName?: SortOrder
     lastName?: SortOrder
     company?: SortOrder
+    phone?: SortOrder
+    source?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -2022,6 +2172,9 @@ export namespace Prisma {
     firstName?: SortOrder
     lastName?: SortOrder
     company?: SortOrder
+    phone?: SortOrder
+    source?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -2044,6 +2197,34 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type EnumProspectStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProspectStatus | EnumProspectStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ProspectStatus[] | ListEnumProspectStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProspectStatus[] | ListEnumProspectStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumProspectStatusWithAggregatesFilter<$PrismaModel> | $Enums.ProspectStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumProspectStatusFilter<$PrismaModel>
+    _max?: NestedEnumProspectStatusFilter<$PrismaModel>
+  }
+
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -2062,6 +2243,14 @@ export namespace Prisma {
     set?: string
   }
 
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
+  export type EnumProspectStatusFieldUpdateOperationsInput = {
+    set?: $Enums.ProspectStatus
+  }
+
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
   }
@@ -2078,6 +2267,27 @@ export namespace Prisma {
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     not?: NestedStringFilter<$PrismaModel> | string
+  }
+
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedEnumProspectStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProspectStatus | EnumProspectStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ProspectStatus[] | ListEnumProspectStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProspectStatus[] | ListEnumProspectStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumProspectStatusFilter<$PrismaModel> | $Enums.ProspectStatus
   }
 
   export type NestedDateTimeFilter<$PrismaModel = never> = {
@@ -2117,6 +2327,44 @@ export namespace Prisma {
     gt?: number | IntFieldRefInput<$PrismaModel>
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedEnumProspectStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProspectStatus | EnumProspectStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ProspectStatus[] | ListEnumProspectStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProspectStatus[] | ListEnumProspectStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumProspectStatusWithAggregatesFilter<$PrismaModel> | $Enums.ProspectStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumProspectStatusFilter<$PrismaModel>
+    _max?: NestedEnumProspectStatusFilter<$PrismaModel>
   }
 
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
