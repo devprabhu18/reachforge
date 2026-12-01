@@ -26,11 +26,13 @@ model Outreach {
 
   @@index([campaignId])
   @@index([correlationId])
+  @@index([status])
   @@map("outreaches")
 }
 
 enum OutreachStatus {
   PENDING
+  PROCESSING
   SENT
   FAILED
 }
