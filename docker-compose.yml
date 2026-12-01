@@ -230,9 +230,11 @@ services:
       NODE_ENV: production
       LOG_LEVEL: ${LOG_LEVEL:-info}
       TEMPLATE_SERVICE_PORT: 3003
+      TEMPLATE_GRPC_PORT: ${TEMPLATE_GRPC_PORT:-50051}
       TEMPLATE_DATABASE_URL: postgresql://${TEMPLATE_DB_USER:-template_user}:${TEMPLATE_DB_PASSWORD:-template_pass}@template-db:5432/${TEMPLATE_DB_NAME:-template_db}
     ports:
       - "${TEMPLATE_SERVICE_PORT:-3003}:3003"
+      - "${TEMPLATE_GRPC_PORT:-50051}:50051"
     networks:
       - reachforge-net
     depends_on:
