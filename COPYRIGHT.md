@@ -1,4 +1,4 @@
-Copyright (c) 2026 [DEVELOPER 1 NAME], [DEVELOPER 2 NAME], and [DEVELOPER 3 NAME].
+Copyright (c) 2026 Devananda M Prabhu, Prathyusha, and Jahnvi Chaurasia.
 
 ReachForge is an academic microservices project developed for educational and evaluation
 purposes as part of a university Scalable Services assignment.
@@ -36,5 +36,5 @@ A full list of dependencies and their licenses is available by running:
 
 ---
 
-[DEVELOPER 1 NAME], [DEVELOPER 2 NAME], and [DEVELOPER 3 NAME] are equal co-authors of this work.
+Devananda M Prabhu, Prathyusha, and Jahnvi Chaurasia are equal co-authors of this work.
 No single contributor claims exclusive ownership.
