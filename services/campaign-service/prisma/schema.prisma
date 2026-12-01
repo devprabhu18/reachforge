@@ -1,0 +1,17 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("CAMPAIGN_DATABASE_URL")
+}
+
+// Campaign data models will be added in Milestone 2.
+// Placeholder model keeps Prisma generate valid until real models are added.
+model SchemaMeta {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  @@map("schema_meta")
+}

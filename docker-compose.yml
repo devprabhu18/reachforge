@@ -1,0 +1,265 @@
+# =============================================================================
+# ReachForge — Docker Compose (Milestone 1)
+# Runs all infrastructure plus the four backend services.
+# Frontend runs locally with: pnpm --filter @reachforge/web dev
+# =============================================================================
+
+networks:
+  reachforge-net:
+    driver: bridge
+
+volumes:
+  prospect-db-data:
+  campaign-db-data:
+  template-db-data:
+  outreach-db-data:
+  rabbitmq-data:
+  mailpit-data:
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — Prospect Service DB (port 5432)
+  # ---------------------------------------------------------------------------
+  prospect-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PROSPECT_DB_USER:-prospect_user}
+      POSTGRES_PASSWORD: ${PROSPECT_DB_PASSWORD:-prospect_pass}
+      POSTGRES_DB: ${PROSPECT_DB_NAME:-prospect_db}
+    ports:
+      - "${PROSPECT_DB_PORT:-5432}:5432"
+    volumes:
+      - prospect-db-data:/var/lib/postgresql/data
+    networks:
+      - reachforge-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PROSPECT_DB_USER:-prospect_user} -d ${PROSPECT_DB_NAME:-prospect_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — Campaign Service DB (port 5433)
+  # ---------------------------------------------------------------------------
+  campaign-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${CAMPAIGN_DB_USER:-campaign_user}
+      POSTGRES_PASSWORD: ${CAMPAIGN_DB_PASSWORD:-campaign_pass}
+      POSTGRES_DB: ${CAMPAIGN_DB_NAME:-campaign_db}
+    ports:
+      - "${CAMPAIGN_DB_PORT:-5433}:5432"
+    volumes:
+      - campaign-db-data:/var/lib/postgresql/data
+    networks:
+      - reachforge-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CAMPAIGN_DB_USER:-campaign_user} -d ${CAMPAIGN_DB_NAME:-campaign_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — Template Service DB (port 5434)
+  # ---------------------------------------------------------------------------
+  template-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${TEMPLATE_DB_USER:-template_user}
+      POSTGRES_PASSWORD: ${TEMPLATE_DB_PASSWORD:-template_pass}
+      POSTGRES_DB: ${TEMPLATE_DB_NAME:-template_db}
+    ports:
+      - "${TEMPLATE_DB_PORT:-5434}:5432"
+    volumes:
+      - template-db-data:/var/lib/postgresql/data
+    networks:
+      - reachforge-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TEMPLATE_DB_USER:-template_user} -d ${TEMPLATE_DB_NAME:-template_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — Outreach Service DB (port 5435)
+  # ---------------------------------------------------------------------------
+  outreach-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${OUTREACH_DB_USER:-outreach_user}
+      POSTGRES_PASSWORD: ${OUTREACH_DB_PASSWORD:-outreach_pass}
+      POSTGRES_DB: ${OUTREACH_DB_NAME:-outreach_db}
+    ports:
+      - "${OUTREACH_DB_PORT:-5435}:5432"
+    volumes:
+      - outreach-db-data:/var/lib/postgresql/data
+    networks:
+      - reachforge-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${OUTREACH_DB_USER:-outreach_user} -d ${OUTREACH_DB_NAME:-outreach_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # RabbitMQ with management plugin
+  # AMQP: 5672 | Management UI: http://localhost:15672
+  # ---------------------------------------------------------------------------
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-reachforge}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-reachforge_pass}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-reachforge}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - reachforge-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Mailpit — local SMTP trap + web UI
+  # SMTP: 1025 | Web UI: http://localhost:8025
+  # No real email is sent.
+  # ---------------------------------------------------------------------------
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+    volumes:
+      - mailpit-data:/data
+    networks:
+      - reachforge-net
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ---------------------------------------------------------------------------
+  # NGINX API Gateway
+  # Routes /api/v1/* to the four backend services.
+  # http://localhost:8080
+  # ---------------------------------------------------------------------------
+  nginx:
+    image: nginx:1.25-alpine
+    restart: unless-stopped
+    ports:
+      - "${NGINX_PORT:-8080}:80"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - reachforge-net
+    depends_on:
+      - prospect-service
+      - campaign-service
+      - template-service
+      - outreach-service
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ---------------------------------------------------------------------------
+  # Prospect Service
+  # ---------------------------------------------------------------------------
+  prospect-service:
+    build:
+      context: .
+      dockerfile: services/prospect-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PROSPECT_SERVICE_PORT: 3001
+      PROSPECT_DATABASE_URL: postgresql://${PROSPECT_DB_USER:-prospect_user}:${PROSPECT_DB_PASSWORD:-prospect_pass}@prospect-db:5432/${PROSPECT_DB_NAME:-prospect_db}
+    ports:
+      - "${PROSPECT_SERVICE_PORT:-3001}:3001"
+    networks:
+      - reachforge-net
+    depends_on:
+      prospect-db:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Campaign Service
+  # ---------------------------------------------------------------------------
+  campaign-service:
+    build:
+      context: .
+      dockerfile: services/campaign-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CAMPAIGN_SERVICE_PORT: 3002
+      CAMPAIGN_DATABASE_URL: postgresql://${CAMPAIGN_DB_USER:-campaign_user}:${CAMPAIGN_DB_PASSWORD:-campaign_pass}@campaign-db:5432/${CAMPAIGN_DB_NAME:-campaign_db}
+    ports:
+      - "${CAMPAIGN_SERVICE_PORT:-3002}:3002"
+    networks:
+      - reachforge-net
+    depends_on:
+      campaign-db:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Template Service
+  # ---------------------------------------------------------------------------
+  template-service:
+    build:
+      context: .
+      dockerfile: services/template-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TEMPLATE_SERVICE_PORT: 3003
+      TEMPLATE_DATABASE_URL: postgresql://${TEMPLATE_DB_USER:-template_user}:${TEMPLATE_DB_PASSWORD:-template_pass}@template-db:5432/${TEMPLATE_DB_NAME:-template_db}
+    ports:
+      - "${TEMPLATE_SERVICE_PORT:-3003}:3003"
+    networks:
+      - reachforge-net
+    depends_on:
+      template-db:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Outreach Service
+  # ---------------------------------------------------------------------------
+  outreach-service:
+    build:
+      context: .
+      dockerfile: services/outreach-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      OUTREACH_SERVICE_PORT: 3004
+      OUTREACH_DATABASE_URL: postgresql://${OUTREACH_DB_USER:-outreach_user}:${OUTREACH_DB_PASSWORD:-outreach_pass}@outreach-db:5432/${OUTREACH_DB_NAME:-outreach_db}
+      MAILPIT_SMTP_HOST: mailpit
+      MAILPIT_SMTP_PORT: 1025
+    ports:
+      - "${OUTREACH_SERVICE_PORT:-3004}:3004"
+    networks:
+      - reachforge-net
+    depends_on:
+      outreach-db:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
