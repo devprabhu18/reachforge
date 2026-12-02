@@ -1,4 +1,5 @@
-import PlaceholderPage from '@/components/ui/PlaceholderPage';
+import { TemplatesClient } from './_components/TemplatesClient';
+
 export default function TemplatesPage() {
-  return <PlaceholderPage title="Templates" />;
+  return <TemplatesClient />;
 }

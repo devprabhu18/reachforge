@@ -70,6 +70,16 @@ data:
             proxy_read_timeout 30s;
             proxy_send_timeout 30s;
 
+            # Per-service health and readiness probes for the System Health UI
+            location /health/prospects { proxy_pass http://prospect_service/health; }
+            location /health/campaigns { proxy_pass http://campaign_service/health; }
+            location /health/templates { proxy_pass http://template_service/health; }
+            location /health/outreach  { proxy_pass http://outreach_service/health; }
+            location /ready/prospects  { proxy_pass http://prospect_service/ready; }
+            location /ready/campaigns  { proxy_pass http://campaign_service/ready; }
+            location /ready/templates  { proxy_pass http://template_service/ready; }
+            location /ready/outreach   { proxy_pass http://outreach_service/ready; }
+
             # Preserve full path so Express mounts (/api/v1/prospects, etc.) match
             location /api/v1/prospects/ {
                 proxy_pass http://prospect_service;

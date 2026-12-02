@@ -1,4 +1,5 @@
-import PlaceholderPage from '@/components/ui/PlaceholderPage';
+import { OutreachClient } from './_components/OutreachClient';
+
 export default function OutreachPage() {
-  return <PlaceholderPage title="Outreach" />;
+  return <OutreachClient />;
 }
