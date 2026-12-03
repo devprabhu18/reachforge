@@ -18,8 +18,8 @@ spec:
     spec:
       containers:
         - name: outreach-service
-          image: reachforge-outreach-service:v0.1.0
-          imagePullPolicy: Never
+          image: devprabhu18/reachforge-outreach-service:v0.1.0
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3004
           env:
