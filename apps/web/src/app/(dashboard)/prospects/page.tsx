@@ -1,4 +1,5 @@
-import PlaceholderPage from '@/components/ui/PlaceholderPage';
+import { ProspectsClient } from './_components/ProspectsClient';
+
 export default function ProspectsPage() {
-  return <PlaceholderPage title="Prospects" />;
+  return <ProspectsClient />;
 }

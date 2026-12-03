@@ -1,4 +1,5 @@
-import PlaceholderPage from '@/components/ui/PlaceholderPage';
+import { SystemHealthClient } from './SystemHealthClient';
+
 export default function SystemHealthPage() {
-  return <PlaceholderPage title="System Health" />;
+  return <SystemHealthClient />;
 }

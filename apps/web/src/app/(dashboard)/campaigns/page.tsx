@@ -1,4 +1,5 @@
-import PlaceholderPage from '@/components/ui/PlaceholderPage';
+import { CampaignsClient } from './_components/CampaignsClient';
+
 export default function CampaignsPage() {
-  return <PlaceholderPage title="Campaigns" />;
+  return <CampaignsClient />;
 }

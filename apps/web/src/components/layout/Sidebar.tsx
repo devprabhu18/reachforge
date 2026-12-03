@@ -8,7 +8,6 @@ import {
   Megaphone,
   FileText,
   Send,
-  BarChart2,
   Activity,
 } from 'lucide-react';
 
@@ -18,7 +17,6 @@ const navItems = [
   { label: 'Campaigns', href: '/campaigns', icon: Megaphone },
   { label: 'Templates', href: '/templates', icon: FileText },
   { label: 'Outreach', href: '/outreach', icon: Send },
-  { label: 'Analytics', href: '/analytics', icon: BarChart2 },
   { label: 'System Health', href: '/system-health', icon: Activity },
 ];
 
@@ -57,7 +55,7 @@ export function Sidebar() {
       </nav>
 
       <div className="border-t border-slate-200 px-4 py-3">
-        <p className="text-xs text-slate-400">Milestone 1 — Foundation</p>
+        <p className="text-xs text-slate-400">Milestone 2 — API Integration</p>
       </div>
     </aside>
   );

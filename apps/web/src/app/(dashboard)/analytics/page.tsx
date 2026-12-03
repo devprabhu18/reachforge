@@ -1,4 +1,4 @@
-import PlaceholderPage from '@/components/ui/PlaceholderPage';
+import { redirect } from 'next/navigation';
 export default function AnalyticsPage() {
-  return <PlaceholderPage title="Analytics" />;
+  redirect('/');
 }
