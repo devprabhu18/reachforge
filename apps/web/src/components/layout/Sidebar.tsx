@@ -20,7 +20,7 @@ const navItems = [
   { label: 'System Health', href: '/system-health', icon: Activity },
 ];
 
-export function Sidebar() {
+export default function Sidebar() {
   const pathname = usePathname();
 
   return (
