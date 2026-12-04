@@ -22,8 +22,8 @@ spec:
     spec:
       containers:
         - name: prospect-service
-          image: reachforge-prospect-service:v0.1.0
-          imagePullPolicy: Never
+          image: devprabhu18/reachforge-prospect-service:v0.1.0
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3001
           env:

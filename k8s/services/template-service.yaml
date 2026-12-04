@@ -21,8 +21,8 @@ spec:
     spec:
       containers:
         - name: template-service
-          image: reachforge-template-service:v0.1.0
-          imagePullPolicy: Never
+          image: devprabhu18/reachforge-template-service:v0.1.0
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 3003
