@@ -12,7 +12,7 @@ const mockOutreach = vi.hoisted(() => ({
   recipient: 'alice@acme.com',
   subject: 'Hello Alice',
   body: '<p>Hello</p>',
-  status: 'SENT',
+  status: 'SENT' as const,
   errorCode: null,
   retryable: null,
   processedAt: new Date('2026-01-01T12:00:00Z'),

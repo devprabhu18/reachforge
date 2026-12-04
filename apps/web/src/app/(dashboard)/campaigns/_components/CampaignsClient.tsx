@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, X, Rocket } from 'lucide-react';
-import { campaignsApi, templatesApi } from '@/lib/api';
-import type { Campaign, Template } from '@/lib/types';
+import { campaignsApi, templatesApi, prospectsApi } from '@/lib/api';
+import type { Campaign, Prospect, Template } from '@/lib/types';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { timeAgo, truncate } from '@/lib/utils';
 
@@ -17,6 +17,8 @@ function LaunchButton({
   const [confirming, setConfirming] = useState(false);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [firstName, setFirstName] = useState('there');
+  const [company, setCompany] = useState('your company');
 
   if (!confirming) {
     return (
@@ -31,33 +33,54 @@ function LaunchButton({
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+      <p className="text-xs font-medium text-slate-700">Template variables</p>
+      <div className="flex gap-2">
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-slate-500">First name</label>
+          <input
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            className="w-28 rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 focus:border-brand-500 focus:outline-none"
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-slate-500">Company</label>
+          <input
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            className="w-36 rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 focus:border-brand-500 focus:outline-none"
+          />
+        </div>
+      </div>
       {err && <span className="text-xs text-red-600">{err}</span>}
-      <button
-        disabled={loading}
-        onClick={() => setConfirming(false)}
-        className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50"
-      >
-        Cancel
-      </button>
-      <button
-        disabled={loading}
-        onClick={async () => {
-          setLoading(true);
-          setErr(null);
-          const res = await campaignsApi.launch(id);
-          setLoading(false);
-          setConfirming(false);
-          if (res.ok) {
-            onLaunched(id);
-          } else {
-            setErr(res.error);
-          }
-        }}
-        className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-      >
-        {loading ? 'Launching…' : 'Confirm'}
-      </button>
+      <div className="flex items-center gap-1.5">
+        <button
+          disabled={loading}
+          onClick={() => { setConfirming(false); setErr(null); }}
+          className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50"
+        >
+          Cancel
+        </button>
+        <button
+          disabled={loading || !firstName.trim() || !company.trim()}
+          onClick={async () => {
+            setLoading(true);
+            setErr(null);
+            const res = await campaignsApi.launch(id, { firstName: firstName.trim(), company: company.trim() });
+            setLoading(false);
+            setConfirming(false);
+            if (res.ok) {
+              onLaunched(id);
+            } else {
+              setErr(res.error);
+            }
+          }}
+          className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+        >
+          {loading ? 'Launching…' : 'Confirm launch'}
+        </button>
+      </div>
     </div>
   );
 }
@@ -65,6 +88,7 @@ function LaunchButton({
 export function CampaignsClient() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
+  const [prospects, setProspects] = useState<Prospect[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -74,16 +98,21 @@ export function CampaignsClient() {
   const [form, setForm] = useState({
     name: '',
     templateId: '',
-    prospectIdsRaw: '',
+    selectedProspectIds: [] as string[],
   });
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const [cRes, tRes] = await Promise.all([campaignsApi.list(), templatesApi.list()]);
+    const [cRes, tRes, pRes] = await Promise.all([
+      campaignsApi.list(),
+      templatesApi.list(),
+      prospectsApi.list(),
+    ]);
     if (cRes.ok) setCampaigns(cRes.data);
     else setError(cRes.error);
     if (tRes.ok) setTemplates(tRes.data);
+    if (pRes.ok) setProspects(pRes.data);
     setLoading(false);
   }, []);
 
@@ -95,25 +124,28 @@ export function CampaignsClient() {
     e.preventDefault();
     setSubmitting(true);
     setFormError(null);
-    const prospectIds = form.prospectIdsRaw
-      ? form.prospectIdsRaw
-          .split(/[\n,]/)
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : [];
     const res = await campaignsApi.create({
       name: form.name,
       templateId: form.templateId,
-      ...(prospectIds.length > 0 && { prospectIds }),
+      ...(form.selectedProspectIds.length > 0 && { prospectIds: form.selectedProspectIds }),
     });
     setSubmitting(false);
     if (res.ok) {
       setCampaigns((prev) => [res.data, ...prev]);
-      setForm({ name: '', templateId: '', prospectIdsRaw: '' });
+      setForm({ name: '', templateId: '', selectedProspectIds: [] });
       setShowForm(false);
     } else {
       setFormError(res.error);
     }
+  }
+
+  function toggleProspect(id: string) {
+    setForm((f) => ({
+      ...f,
+      selectedProspectIds: f.selectedProspectIds.includes(id)
+        ? f.selectedProspectIds.filter((p) => p !== id)
+        : [...f.selectedProspectIds, id],
+    }));
   }
 
   function handleLaunched(id: string) {
@@ -190,16 +222,34 @@ export function CampaignsClient() {
             </div>
             <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-medium text-slate-600">
-                Prospect IDs{' '}
-                <span className="font-normal text-slate-400">(one per line or comma-separated)</span>
+                Prospects{' '}
+                <span className="font-normal text-slate-400">
+                  ({form.selectedProspectIds.length} selected)
+                </span>
               </label>
-              <textarea
-                rows={3}
-                value={form.prospectIdsRaw}
-                onChange={(e) => setForm((f) => ({ ...f, prospectIdsRaw: e.target.value }))}
-                placeholder="Leave blank for a default test prospect"
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none"
-              />
+              {prospects.length === 0 ? (
+                <p className="text-xs text-amber-600">No prospects found.</p>
+              ) : (
+                <div className="max-h-40 overflow-y-auto rounded-md border border-slate-200 bg-white">
+                  {prospects.map((p) => (
+                    <label
+                      key={p.id}
+                      className="flex cursor-pointer items-center gap-2 border-b border-slate-100 px-3 py-2 last:border-0 hover:bg-slate-50"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={form.selectedProspectIds.includes(p.id)}
+                        onChange={() => toggleProspect(p.id)}
+                        className="h-3.5 w-3.5 accent-brand-600"
+                      />
+                      <span className="text-sm text-slate-900">
+                        {p.firstName} {p.lastName}
+                      </span>
+                      <span className="ml-auto text-xs text-slate-400">{p.email}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
           {formError && <p className="mt-3 text-xs text-red-600">{formError}</p>}
