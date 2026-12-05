@@ -180,9 +180,7 @@ services:
   # Prospect Service
   # ---------------------------------------------------------------------------
   prospect-service:
-    build:
-      context: .
-      dockerfile: services/prospect-service/Dockerfile
+    image: devprabhu18/reachforge-prospect-service:v0.1.2
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -201,9 +199,7 @@ services:
   # Campaign Service
   # ---------------------------------------------------------------------------
   campaign-service:
-    build:
-      context: .
-      dockerfile: services/campaign-service/Dockerfile
+    image: devprabhu18/reachforge-campaign-service:v0.1.1
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -217,6 +213,8 @@ services:
       CB_VOLUME_THRESHOLD: ${CB_VOLUME_THRESHOLD:-3}
       CB_RESET_TIMEOUT_MS: ${CB_RESET_TIMEOUT_MS:-10000}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-reachforge}:${RABBITMQ_PASSWORD:-reachforge_pass}@rabbitmq:5672/${RABBITMQ_VHOST:-reachforge}
+      PROSPECT_SERVICE_URL: "http://prospect-service:3001"
+      PROSPECT_SERVICE_TIMEOUT_MS: "5000"
     ports:
       - "${CAMPAIGN_SERVICE_PORT:-3002}:3002"
     networks:
@@ -231,9 +229,7 @@ services:
   # Template Service
   # ---------------------------------------------------------------------------
   template-service:
-    build:
-      context: .
-      dockerfile: services/template-service/Dockerfile
+    image: devprabhu18/reachforge-template-service:v0.1.1
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -254,9 +250,7 @@ services:
   # Outreach Service
   # ---------------------------------------------------------------------------
   outreach-service:
-    build:
-      context: .
-      dockerfile: services/outreach-service/Dockerfile
+    image: devprabhu18/reachforge-outreach-service:v0.1.1
     restart: unless-stopped
     environment:
       NODE_ENV: production
